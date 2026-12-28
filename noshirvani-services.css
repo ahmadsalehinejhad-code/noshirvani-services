@@ -492,3 +492,32 @@ dialog#service-dialog .dialog-actions #dialog-open:active{transform:translateY(1
 body{font-size:15px!important;}
 
 @media(max-width:760px){.cards.compact .card .detail-row{display:contents!important;}}
+
+
+/* اصلاحات نهایی رابط کاربری */
+.go{color:#fff!important;text-shadow:none!important;font-weight:800!important;opacity:1!important;background:#123f60!important;}
+.go:hover,.go:focus-visible{background:#08718a!important;color:#fff!important;outline:2px solid #55b8c2!important;outline-offset:2px!important;}
+.filter-accordion-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;margin:0 0 7px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:800;text-align:right;cursor:pointer;}
+.filter-accordion-chevron{transition:transform .18s ease;font-size:17px;color:var(--muted);}
+.filter-accordion.is-open .filter-accordion-chevron{transform:rotate(180deg);}
+.filter-accordion-panel[hidden]{display:none!important;}
+.goftino-dialog .goftino-intro{padding:12px 16px 8px!important;line-height:1.9!important;}
+.goftino-dialog .goftino-mobile-action{padding:8px 16px 16px!important;}
+.goftino-dialog .goftino-desktop-open{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:46px!important;padding:10px 14px!important;border:0!important;border-radius:10px!important;background:#087f91!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-decoration:none!important;box-sizing:border-box!important;}
+.goftino-dialog .goftino-desktop-open:hover,.goftino-dialog .goftino-desktop-open:focus-visible{background:#066b7a!important;outline:2px solid #55b8c2!important;outline-offset:2px!important;}
+@media(max-width:760px){
+ .side .filter-accordion{margin:0 0 8px;}
+ .side .filter-accordion-head{min-height:43px;margin:0;padding:9px 12px;font-size:12px;}
+ .side .filter-accordion-panel{padding:7px 0 2px;}
+ .side .filter-accordion-panel[hidden]{display:none!important;}
+ .cards.compact .card{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:11px!important;}
+ .cards.compact .cardtop{display:flex!important;align-items:flex-start!important;gap:9px!important;width:100%!important;}
+ .cards.compact .cardtop>div:last-child{min-width:0!important;flex:1!important;}
+ .cards.compact .ico{flex:0 0 30px!important;width:30px!important;height:30px!important;}
+ .cards.compact .actions{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;gap:6px!important;width:100%!important;min-width:0!important;margin:0!important;}
+ .cards.compact .actions .go{flex:1 1 100%!important;min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:11px!important;}
+ .cards.compact .actions .details-btn{flex:1 1 28%!important;min-height:36px!important;}
+ .cards.compact .actions .copy,.cards.compact .actions .favorite{flex:0 0 40px!important;min-width:40px!important;min-height:36px!important;}
+ .cards.compact .card .detail-row{display:contents!important;}
+}
+@media(min-width:761px){.filter-accordion-head{display:none!important}}
