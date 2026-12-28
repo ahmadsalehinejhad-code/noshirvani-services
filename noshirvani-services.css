@@ -533,3 +533,17 @@ body{font-size:15px!important;}
 @media(max-width:760px){.side .filter-accordion-head{display:flex!important;}.side .filter-accordion-panel[hidden]{display:none!important;}.side .side-note[hidden]{display:none!important;}}
 body .go,body .dialog-actions #dialog-open{color:#fff!important;background:#123f60!important;text-shadow:none!important;opacity:1!important;}
 body .go:hover,body .dialog-actions #dialog-open:hover{color:#fff!important;background:#075f80!important;}
+
+
+/* اصلاحات تکمیلی: ستون فیلترها و خوانایی دکمه‌های راهنما و خروج در حالت شب */
+.layout.filters-hidden{grid-template-columns:minmax(0,1fr)!important;}
+.layout>.side[hidden]{display:none!important;}
+.service-guide .service-guide-links a.service-guide-link,
+.service-guide .service-guide-links a.service-guide-link:visited{background:#17658d!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important;filter:none!important;}
+.service-guide .service-guide-links a.service-guide-link:hover,
+.service-guide .service-guide-links a.service-guide-link:focus-visible,
+.service-guide .service-guide-links a.service-guide-link:active{background:#0b4d70!important;color:#fff!important;-webkit-text-fill-color:#fff!important;outline:3px solid #83c9df!important;outline-offset:2px!important;opacity:1!important;}
+.service-guide .service-guide-links a.service-guide-link.secondary{background:#e8f1f6!important;color:#18516e!important;-webkit-text-fill-color:#18516e!important;}
+body.dark .service-guide .service-guide-links a.service-guide-link.secondary{background:#294657!important;color:#e7f5fb!important;-webkit-text-fill-color:#e7f5fb!important;}
+body.dark .service-dialog .dialog-close{background:#294657!important;border:1px solid #78a6b9!important;color:#fff!important;opacity:1!important;box-shadow:0 0 0 1px rgba(120,166,185,.16)!important;}
+body.dark .service-dialog .dialog-close:hover,body.dark .service-dialog .dialog-close:focus-visible,body.dark .service-dialog .dialog-close:active{background:#37647a!important;border-color:#a4d4e5!important;color:#fff!important;outline:2px solid #78a6b9!important;outline-offset:2px!important;}
