@@ -454,33 +454,7 @@ frame.src="https://www.goftino.com/c/5rErg4";
 if(typeof chatDialog.showModal==="function") chatDialog.showModal();
 else chatDialog.setAttribute("open","");
 });
-document.getElementById("goftino-mobile-open").addEventListener("click",()=>{
-const introDialog=document.getElementById("link-report-dialog");
-if(introDialog && introDialog.open) introDialog.close();
-const chatUrl="https://www.goftino.com/c/5rErg4";
-const openChat=()=>{if(window.Goftino&&typeof window.Goftino.open==="function"){window.Goftino.open();return true;}return false;};
-if(openChat()) return;
-let finished=false;
-const onReady=()=>{
- if(finished) return;
- if(openChat()){finished=true;window.removeEventListener("goftino_ready",onReady);}
-};
-window.addEventListener("goftino_ready",onReady);
-const alreadyLoading=Array.from(document.scripts).some(sc=>sc.src.includes("goftino.com/widget/5rErg4"));
-if(!alreadyLoading){
- const g=document.createElement("script");
- g.type="text/javascript";g.async=true;
- const saved=localStorage.getItem("goftino_5rErg4");
- g.src="https://www.goftino.com/widget/5rErg4"+(saved?"?o="+encodeURIComponent(saved):"");
- g.onerror=()=>{if(!finished){finished=true;window.removeEventListener("goftino_ready",onReady);window.location.href=chatUrl;}};
- document.head.appendChild(g);
-}
-const started=Date.now();
-const poll=setInterval(()=>{
- if(openChat()){finished=true;clearInterval(poll);window.removeEventListener("goftino_ready",onReady);}
- else if(Date.now()-started>9000){clearInterval(poll);window.removeEventListener("goftino_ready",onReady);if(!finished){finished=true;window.location.href=chatUrl;}}
-},250);
-});
+/* پیوند گفت‌وگوی پشتیبانی یک لینک معمولی با target=_blank است؛ رفتار پیش‌فرض مرورگر حفظ می‌شود. */
 document.getElementById("link-report-close").addEventListener("click",()=>{
 const chatDialog=document.getElementById("link-report-dialog");
 if(chatDialog.open) chatDialog.close();
@@ -591,12 +565,32 @@ const dialog=$("insights-settings-dialog");
 if(!dialog||!$("insights-settings-open"))return;
 let fontScale=1;
 try{fontScale=Math.min(1.6,Math.max(.9,Number(localStorage.getItem("noshirvani413-font-scale"))||1))}catch(e){}
-function applyFont(){document.documentElement.style.setProperty("--user-font-scale",String(fontScale));$("font-size-label").textContent=Math.round(fontScale*100).toLocaleString("fa-IR")+"٪"}
+const fontBaseSizes=new WeakMap(),fontOriginalInline=new WeakMap();
+function scaleFontNode(el){
+ if(!el||el.nodeType!==1||el.matches('script,style,svg,path,iframe,canvas,video,audio,img,source'))return;
+ const cs=getComputedStyle(el),parent=el.parentElement,ps=parent?parseFloat(getComputedStyle(parent).fontSize):NaN;
+ if(!fontBaseSizes.has(el)){
+  const current=parseFloat(cs.fontSize)||15;
+  const inherited=Number.isFinite(ps)&&Math.abs(current-ps)<.15;
+  fontBaseSizes.set(el,fontScale!==1&&inherited?current/fontScale:current);
+  fontOriginalInline.set(el,el.style.getPropertyValue('font-size'));
+ }
+ const base=fontBaseSizes.get(el),original=fontOriginalInline.get(el);
+ if(fontScale===1){if(original)el.style.setProperty('font-size',original);else el.style.removeProperty('font-size');}
+ else el.style.setProperty('font-size',(base*fontScale).toFixed(2)+'px','important');
+}
+function applyFont(){
+ document.documentElement.style.setProperty('--user-font-scale',String(fontScale));
+ document.querySelectorAll('body *').forEach(scaleFontNode);
+ $("font-size-label").textContent=Math.round(fontScale*100).toLocaleString("fa-IR")+"٪";
+}
+const fontMutationObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){scaleFontNode(node);node.querySelectorAll&&node.querySelectorAll('*').forEach(scaleFontNode);}})));
+fontMutationObserver.observe(document.body,{childList:true,subtree:true});
 function syncDark(){const active=document.body.classList.contains("dark")||document.documentElement.classList.contains("dark")||document.body.dataset.theme==="dark";$("user-dark-toggle").checked=!!active}
 function applyRecentVisibility(value){const visible=!!value;const chip=$("workspace-recents"),panel=document.querySelector(".recent-panel-bottom");if(chip)chip.hidden=!visible;if(panel)panel.hidden=!visible;$("user-recent-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-recents",visible?"1":"0")}catch(e){}}
 function applyQuickAccessVisibility(value){const visible=!!value;document.querySelectorAll(".quick-access").forEach(el=>el.hidden=!visible);$("user-quick-access-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-quick-access",visible?"1":"0")}catch(e){}}
 function applyFavoritesManagerVisibility(value){const visible=!!value;const control=$("favorites-manage");if(control)control.hidden=!visible;$("user-favorites-manager-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-favorites-manager",visible?"1":"0")}catch(e){}}
-function applyFilterVisibility(which,value){const visible=!!value;const group=document.querySelector('[data-filter-accordion="'+which+'"]');const heading=document.querySelector('[data-filter-toggle="'+which+'"]');const panel=$(which);if(group)group.hidden=!visible;if(heading)heading.hidden=!visible;if(panel&&!group)panel.hidden=!visible;const input=$(which==="categories"?"user-categories-toggle":"user-roles-toggle");if(input)input.checked=visible;try{localStorage.setItem("noshirvani413-show-"+which,visible?"1":"0")}catch(e){}}
+function applyFilterVisibility(which,value){const visible=!!value;const group=document.querySelector('[data-filter-accordion="'+which+'"]');const heading=document.querySelector('[data-filter-toggle="'+which+'"]');const panel=$(which);if(group)group.hidden=!visible;if(heading)heading.hidden=!visible;if(panel&&!group)panel.hidden=!visible;const input=$(which==="categories"?"user-categories-toggle":"user-roles-toggle");if(input)input.checked=visible;const rolesVisible=readVisibility("noshirvani413-show-roles",true);const categoriesVisible=readVisibility("noshirvani413-show-categories",true);const nextRoles=which==="roles"?visible:rolesVisible;const nextCategories=which==="categories"?visible:categoriesVisible;const note=document.querySelector(".side-note");if(note)note.hidden=!(nextRoles&&nextCategories);try{localStorage.setItem("noshirvani413-show-"+which,visible?"1":"0")}catch(e){}}
 function readVisibility(key,defaultValue){try{return localStorage.getItem(key)!==null?localStorage.getItem(key)==="1":defaultValue}catch(e){return defaultValue}}
 $("insights-settings-open").addEventListener("click",()=>{applyFont();applyRecentVisibility(readVisibility("noshirvani413-show-recents",false));applyQuickAccessVisibility(readVisibility("noshirvani413-show-quick-access",true));applyFavoritesManagerVisibility(readVisibility("noshirvani413-show-favorites-manager",true));applyFilterVisibility("categories",readVisibility("noshirvani413-show-categories",true));applyFilterVisibility("roles",readVisibility("noshirvani413-show-roles",true));syncDark();dialog.showModal()});
 $("insights-settings-close").addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
