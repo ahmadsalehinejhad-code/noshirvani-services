@@ -357,6 +357,16 @@ function setRole(v){favoritesOnly=false;role=v;document.querySelectorAll("[data-
 function setCat(v){cat=v;document.querySelectorAll("[data-cat]").forEach(b=>b.classList.toggle("active",b.dataset.cat===v))}
 document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>{setRole(b.dataset.role);render()}));
 $("categories").addEventListener("click",e=>{let b=e.target.closest("[data-cat]");if(b){setCat(b.dataset.cat);render()}});
+// آکاردئون فیلترها فقط در موبایل؛ انتخاب هر گزینه پنل مربوط را می‌بندد.
+(function(){
+const mobile=()=>window.matchMedia("(max-width: 760px)").matches;
+const headings=Array.from(document.querySelectorAll("[data-filter-toggle]"));
+function closeAll(except){headings.forEach(h=>{const key=h.dataset.filterToggle,panel=document.getElementById(key);if(!panel)return;const open=h===except;h.setAttribute("aria-expanded",open?"true":"false");if(mobile())panel.hidden=!open;else panel.hidden=false;});}
+function init(){headings.forEach(h=>{const key=h.dataset.filterToggle,p=document.getElementById(key),visible=(()=>{try{return localStorage.getItem("noshirvani413-show-"+key)!=="0"}catch(e){return true}})();h.hidden=!visible;h.setAttribute("aria-expanded",mobile()?"false":"true");if(p)p.hidden=!visible||mobile();});}
+headings.forEach(h=>{const activate=()=>{if(!mobile())return;const panel=document.getElementById(h.dataset.filterToggle);const willOpen=panel?panel.hidden:true;closeAll(willOpen?h:null);};h.addEventListener("click",activate);h.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&mobile()){e.preventDefault();activate();}});});
+window.addEventListener("resize",init,{passive:true});init();
+document.addEventListener("click",e=>{if(!mobile())return;const chosen=e.target.closest(".side [data-role], .side [data-cat]");if(chosen)closeAll(null);});
+})();
 $("q").addEventListener("input",render);
 $("reset").addEventListener("click",()=>{$("q").value="";favoritesOnly=false;recentOnly=false;setRole("همه");setCat("همه");$("sort").value="default";render()});
 $("view-toggle").addEventListener("click",()=>{compactView=!compactView;render()});
@@ -580,45 +590,23 @@ const $=id=>document.getElementById(id);
 const dialog=$("insights-settings-dialog");
 if(!dialog||!$("insights-settings-open"))return;
 let fontScale=1;
-try{fontScale=Math.min(1.2,Math.max(.9,Number(localStorage.getItem("noshirvani413-font-scale"))||1))}catch(e){}
+try{fontScale=Math.min(1.6,Math.max(.9,Number(localStorage.getItem("noshirvani413-font-scale"))||1))}catch(e){}
 function applyFont(){document.documentElement.style.setProperty("--user-font-scale",String(fontScale));$("font-size-label").textContent=Math.round(fontScale*100).toLocaleString("fa-IR")+"٪"}
 function syncDark(){const active=document.body.classList.contains("dark")||document.documentElement.classList.contains("dark")||document.body.dataset.theme==="dark";$("user-dark-toggle").checked=!!active}
-function applyRecentVisibility(value){
-const visible=!!value;
-const chip=$("workspace-recents"),panel=document.querySelector(".recent-panel-bottom");
-if(chip)chip.hidden=!visible;
-if(panel)panel.hidden=!visible;
-$("user-recent-toggle").checked=visible;
-try{localStorage.setItem("noshirvani413-show-recents",visible?"1":"0")}catch(e){}
-}
-function applyQuickAccessVisibility(value){
-const visible=!!value;
-document.querySelectorAll(".quick-access").forEach(el=>el.hidden=!visible);
-$("user-quick-access-toggle").checked=visible;
-try{localStorage.setItem("noshirvani413-show-quick-access",visible?"1":"0")}catch(e){}
-}
-function applyFavoritesManagerVisibility(value){
-const visible=!!value;
-const control=$("favorites-manage");
-if(control)control.hidden=!visible;
-$("user-favorites-manager-toggle").checked=visible;
-try{localStorage.setItem("noshirvani413-show-favorites-manager",visible?"1":"0")}catch(e){}
-}
-$("insights-settings-open").addEventListener("click",()=>{applyFont();let showRecents=false,showQuickAccess=true,showFavoritesManager=true;try{showRecents=localStorage.getItem("noshirvani413-show-recents")==="1";showQuickAccess=localStorage.getItem("noshirvani413-show-quick-access")!=="0";showFavoritesManager=localStorage.getItem("noshirvani413-show-favorites-manager")!=="0"}catch(e){}applyRecentVisibility(showRecents);applyQuickAccessVisibility(showQuickAccess);applyFavoritesManagerVisibility(showFavoritesManager);syncDark();dialog.showModal()});
-$("insights-settings-close").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+function applyRecentVisibility(value){const visible=!!value;const chip=$("workspace-recents"),panel=document.querySelector(".recent-panel-bottom");if(chip)chip.hidden=!visible;if(panel)panel.hidden=!visible;$("user-recent-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-recents",visible?"1":"0")}catch(e){}}
+function applyQuickAccessVisibility(value){const visible=!!value;document.querySelectorAll(".quick-access").forEach(el=>el.hidden=!visible);$("user-quick-access-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-quick-access",visible?"1":"0")}catch(e){}}
+function applyFavoritesManagerVisibility(value){const visible=!!value;const control=$("favorites-manage");if(control)control.hidden=!visible;$("user-favorites-manager-toggle").checked=visible;try{localStorage.setItem("noshirvani413-show-favorites-manager",visible?"1":"0")}catch(e){}}
+function applyFilterVisibility(which,value){const visible=!!value;const heading=document.querySelector('[data-filter-toggle="'+which+'"]');const panel=$(which);if(heading)heading.hidden=!visible;if(panel)panel.hidden=!visible;const input=$(which==="categories"?"user-categories-toggle":"user-roles-toggle");if(input)input.checked=visible;try{localStorage.setItem("noshirvani413-show-"+which,visible?"1":"0")}catch(e){}}
+function readVisibility(key,defaultValue){try{return localStorage.getItem(key)!==null?localStorage.getItem(key)==="1":defaultValue}catch(e){return defaultValue}}
+$("insights-settings-open").addEventListener("click",()=>{applyFont();applyRecentVisibility(readVisibility("noshirvani413-show-recents",false));applyQuickAccessVisibility(readVisibility("noshirvani413-show-quick-access",true));applyFavoritesManagerVisibility(readVisibility("noshirvani413-show-favorites-manager",true));applyFilterVisibility("categories",readVisibility("noshirvani413-show-categories",true));applyFilterVisibility("roles",readVisibility("noshirvani413-show-roles",true));syncDark();dialog.showModal()});
+$("insights-settings-close").addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
 $("font-smaller").addEventListener("click",()=>{fontScale=Math.max(.9,Math.round((fontScale-.05)*100)/100);try{localStorage.setItem("noshirvani413-font-scale",String(fontScale))}catch(e){}applyFont()});
-$("font-larger").addEventListener("click",()=>{fontScale=Math.min(1.2,Math.round((fontScale+.05)*100)/100);try{localStorage.setItem("noshirvani413-font-scale",String(fontScale))}catch(e){}applyFont()});
-$("user-recent-toggle").addEventListener("change",e=>applyRecentVisibility(e.target.checked));
-$("user-quick-access-toggle").addEventListener("change",e=>applyQuickAccessVisibility(e.target.checked)); $("user-favorites-manager-toggle").addEventListener("change",e=>applyFavoritesManagerVisibility(e.target.checked));
+$("font-larger").addEventListener("click",()=>{fontScale=Math.min(1.6,Math.round((fontScale+.05)*100)/100);try{localStorage.setItem("noshirvani413-font-scale",String(fontScale))}catch(e){}applyFont()});
+$("user-recent-toggle").addEventListener("change",e=>applyRecentVisibility(e.target.checked));$("user-quick-access-toggle").addEventListener("change",e=>applyQuickAccessVisibility(e.target.checked));$("user-favorites-manager-toggle").addEventListener("change",e=>applyFavoritesManagerVisibility(e.target.checked));
+$("user-categories-toggle").addEventListener("change",e=>applyFilterVisibility("categories",e.target.checked));$("user-roles-toggle").addEventListener("change",e=>applyFilterVisibility("roles",e.target.checked));
 $("user-dark-toggle").addEventListener("change",()=>{$("theme-toggle").click();syncDark()});
-$("settings-reset").addEventListener("click",()=>{fontScale=1;try{localStorage.removeItem("noshirvani413-font-scale");localStorage.removeItem("noshirvani413-show-recents");localStorage.removeItem("noshirvani413-show-quick-access");localStorage.removeItem("noshirvani413-show-favorites-manager")}catch(e){}applyFont();applyRecentVisibility(false);applyQuickAccessVisibility(true);applyFavoritesManagerVisibility(true);if($("user-dark-toggle").checked)$("theme-toggle").click();syncDark()});
-// پیش‌فرض خلوت: بازدیدهای اخیر پنهان است؛ تاریخچه همچنان در مرورگر نگهداری می‌شود.
-let showRecents=false,showQuickAccess=true,showFavoritesManager=true;try{showRecents=localStorage.getItem("noshirvani413-show-recents")==="1";showQuickAccess=localStorage.getItem("noshirvani413-show-quick-access")!=="0";showFavoritesManager=localStorage.getItem("noshirvani413-show-favorites-manager")!=="0"}catch(e){}
-applyRecentVisibility(showRecents);
-applyQuickAccessVisibility(showQuickAccess);
-applyFavoritesManagerVisibility(showFavoritesManager);
-applyFont();
+$("settings-reset").addEventListener("click",()=>{fontScale=1;try{["noshirvani413-font-scale","noshirvani413-show-recents","noshirvani413-show-quick-access","noshirvani413-show-favorites-manager","noshirvani413-show-categories","noshirvani413-show-roles"].forEach(k=>localStorage.removeItem(k))}catch(e){}applyFont();applyRecentVisibility(false);applyQuickAccessVisibility(true);applyFavoritesManagerVisibility(true);applyFilterVisibility("categories",true);applyFilterVisibility("roles",true);if($("user-dark-toggle").checked)$("theme-toggle").click();syncDark()});
+applyRecentVisibility(readVisibility("noshirvani413-show-recents",false));applyQuickAccessVisibility(readVisibility("noshirvani413-show-quick-access",true));applyFavoritesManagerVisibility(readVisibility("noshirvani413-show-favorites-manager",true));applyFilterVisibility("categories",readVisibility("noshirvani413-show-categories",true));applyFilterVisibility("roles",readVisibility("noshirvani413-show-roles",true));applyFont();
 })();
 
 (function () {
