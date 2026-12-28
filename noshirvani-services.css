@@ -521,3 +521,15 @@ body{font-size:15px!important;}
  .cards.compact .card .detail-row{display:contents!important;}
 }
 @media(min-width:761px){.filter-accordion-head{display:none!important}}
+
+
+/* اصلاحات تکمیلی نسخه ۹.۰.۱ */
+/* لینک گفت‌وگو در پنجره گزارش مشکل باید در همه اندازه‌ها قابل مشاهده باشد. */
+.goftino-dialog .goftino-mobile-action{display:block!important;padding:10px 16px 16px!important;background:transparent!important;}
+.goftino-dialog .goftino-desktop-open{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:46px!important;padding:11px 16px!important;background:#087f91!important;color:#fff!important;border:0!important;border-radius:10px!important;font-size:13px!important;font-weight:800!important;text-decoration:none!important;box-sizing:border-box!important;opacity:1!important;text-shadow:none!important;}
+.goftino-dialog .goftino-desktop-open:hover,.goftino-dialog .goftino-desktop-open:focus-visible{background:#075f70!important;color:#fff!important;outline:3px solid #55b8c2!important;outline-offset:2px!important;}
+.goftino-dialog .goftino-intro{padding:14px 16px 8px!important;line-height:1.9!important;}
+@media(min-width:761px){.side .filter-accordion-head{display:none!important;}.side .filter-accordion-panel{display:block!important;}.side .filter-accordion[hidden]{display:none!important;}}
+@media(max-width:760px){.side .filter-accordion-head{display:flex!important;}.side .filter-accordion-panel[hidden]{display:none!important;}.side .side-note[hidden]{display:none!important;}}
+body .go,body .dialog-actions #dialog-open{color:#fff!important;background:#123f60!important;text-shadow:none!important;opacity:1!important;}
+body .go:hover,body .dialog-actions #dialog-open:hover{color:#fff!important;background:#075f80!important;}
